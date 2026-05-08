@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Playoff Predictor</title>
+    <!-- Modern Sans-serif Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Meta tags for SEO & best practices -->
+    <meta name="description" content="Calculate and predict IPL playoffs qualification chances dynamically. Check out upcoming matches, update standings, and find out which teams will make it to the qualifiers.">
+</head>
+<body>
+    <header>
+        <h1>IPL Playoff Predictor</h1>
+        <p>Predict match outcomes and dynamically calculate playoff chances!</p>
+        <div class="header-actions">
+            <div style="display: flex; gap: 0.8rem; align-items: center;">
+                <span id="last-updated" style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;"></span>
+                <button id="refresh-btn" class="btn-sync" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);">Refresh Data</button>
+                <button id="reset-btn" class="btn-reset">Reset Predictions</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Left Side: Upcoming Matches -->
+        <section class="matches-section">
+            <div class="section-header">
+                <h2>Upcoming Matches</h2>
+            </div>
+            <div id="matches-container" class="matches-container">
+                <!-- Match cards injected dynamically via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Right Side: Points Table -->
+        <section class="points-table-section">
+            <div class="section-header">
+                <h2>Points Table</h2>
+            </div>
+            <div class="table-container">
+                <table id="points-table">
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th>Team</th>
+                            <th>M</th>
+                            <th>W</th>
+                            <th>L</th>
+                            <th>Pts</th>
+                            <th>NRR</th>
+                            <th>Qual %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Points table rows injected dynamically via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+
+    <script src="simulator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
