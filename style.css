@@ -31,12 +31,19 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /* Prevent any child from causing horizontal page scroll */
+  overflow-x: hidden;
+}
+
+/* Ensure nothing bleeds past the viewport width */
+html {
+  overflow-x: hidden;
 }
 
 /* ── Header ── */
 header {
   text-align: center;
-  padding: 2.5rem 1rem;
+  padding: 2.5rem 1.25rem;
   background: linear-gradient(
     90deg,
     rgba(15, 23, 42, 0.8) 0%,
@@ -47,22 +54,31 @@ header {
   margin-bottom: 2rem;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  /* Prevent header content from overflowing on narrow screens */
+  width: 100%;
+  overflow: hidden;
 }
 
 header h1 {
-  font-size: 2.5rem;
+  /* Fluid font: scales between 1.5rem (mobile) and 2.5rem (desktop) */
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
   font-weight: 700;
   margin-bottom: 0.5rem;
   background: -webkit-linear-gradient(0deg, #3b82f6, #06b6d4);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -0.5px;
+  /* Prevent long title from overflowing */
+  word-break: break-word;
 }
 
 header p {
   color: var(--text-secondary);
   font-weight: 500;
   margin-bottom: 0.5rem;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  /* Wrap gracefully on narrow screens */
+  padding: 0 0.5rem;
 }
 
 .header-actions {
@@ -107,13 +123,25 @@ header p {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 1rem 3rem;
+  /* Use 100% not 100vw — avoids scrollbar-width causing overflow */
   width: 100%;
+  max-width: 100%;
+  /* Let the dashboard grow to fill the page so both sections are reachable */
+  flex: 1;
+  /* Align sections to the top so the second card isn't vertically centred
+     and accidentally pushed below the fold */
+  align-items: flex-start;
 }
 
 .matches-section,
 .points-table-section {
   flex: 1;
-  min-width: 380px;
+  /* Was 380px — that's wider than a Galaxy A51 (360px).
+     Use 0 so flex can shrink below 380px on phones. */
+  min-width: 0;
+  /* Explicit width so sections never exceed the viewport */
+  width: 100%;
+  max-width: 100%;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 1.5rem;
@@ -123,6 +151,10 @@ header p {
   box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.4),
     0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  /* overflow: hidden was clipping the Points Table section entirely on mobile.
+     Use overflow: visible so the section renders at its full natural height.
+     The table-container handles its own horizontal scroll independently. */
+  overflow: visible;
 }
 
 .section-header h2 {
@@ -140,9 +172,14 @@ header p {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  /* max-height only applies on desktop — removed on mobile via media query.
+     650px is fine on wide screens where both panels sit side by side. */
   max-height: 650px;
   overflow-y: auto;
+  /* Use padding instead of margin so scrollbar doesn't cause overflow */
   padding-right: 0.5rem;
+  /* Clip anything that tries to escape the container horizontally */
+  overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
@@ -202,6 +239,8 @@ header p {
 /* ── Team buttons inside match cards ── */
 .team-btn {
   flex: 1;
+  /* min-width: 0 lets flex children shrink below their content size */
+  min-width: 0;
   background: rgba(15, 23, 42, 0.8);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
@@ -215,6 +254,10 @@ header p {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  /* Clip team name if it's very long */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -256,11 +299,19 @@ header p {
 
 /* ── Points table ── */
 .table-container {
+  /* Horizontal scroll on the table only — keeps the card from overflowing */
   overflow-x: auto;
+  /* Smooth momentum scroll on iOS */
+  -webkit-overflow-scrolling: touch;
+  /* Negative margin trick: let the table scroll edge-to-edge inside the card */
+  margin: 0 -0.25rem;
+  padding: 0 0.25rem;
 }
 
 table {
   width: 100%;
+  /* Prevent table from collapsing columns below readable width */
+  min-width: 480px;
   border-collapse: collapse;
 }
 
@@ -392,28 +443,257 @@ tr:hover .team-logo-img {
   to   { opacity: 1; }
 }
 
-/* ── Responsive ── */
+/* ─────────────────────────────────────────────────────────────────────────────
+   RESPONSIVE BREAKPOINTS
+   ─────────────────────────────────────────────────────────────────────────────
+   Three tiers:
+     ≤ 1024px  Tablet  — stack panels vertically, cap match list height
+     ≤  768px  Phablet — tighten spacing, shrink header
+     ≤  480px  Phone   — compact everything, table scrolls horizontally
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Tablet (≤ 1024px) ── */
 @media (max-width: 1024px) {
   .dashboard {
     flex-direction: column;
+    gap: 1.5rem;
+    align-items: stretch;
   }
+
   .matches-section,
   .points-table-section {
-    min-width: 100%;
+    width: 100%;
+    max-width: 100%;
+    flex: none;
+    overflow: visible;
+  }
+
+  /*
+   * KEY FIX: Do NOT remove max-height entirely on mobile.
+   * 14 match cards × ~100px each ≈ 1400px — that pushes the Points Table
+   * completely off screen. Instead cap the list at a comfortable viewport
+   * fraction so the user can scroll within the card, then scroll the page
+   * down to reach the Points Table naturally.
+   *
+   * 55vh gives roughly 5–6 cards visible at once on a phone, which is
+   * enough to see upcoming fixtures without burying the table.
+   */
+  .matches-container {
+    max-height: 55vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.25rem;
   }
 }
 
-@media (max-width: 640px) {
-  header h1    { font-size: 1.75rem; }
-  header p     { font-size: 0.875rem; }
+/* ── Phablet (≤ 768px) ── */
+@media (max-width: 768px) {
+  header {
+    padding: 1.5rem 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
 
-  .team-btn    { padding: 0.6rem 0.4rem; font-size: 0.85rem; }
-  .btn-logo    { width: 18px; height: 18px; }
+  .header-actions {
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
 
-  th, td       { padding: 0.5rem 0.4rem; font-size: 0.78rem; }
+  .dashboard {
+    padding: 0 0.75rem 2.5rem;
+    gap: 1.25rem;
+  }
 
-  .team-logo-img { width: 24px; height: 24px; }
+  .matches-section,
+  .points-table-section {
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    overflow: visible;
+  }
 
-  .status-badge  { min-width: 72px; font-size: 0.65rem; padding: 0.25rem 0.4rem; }
-  .qual-percent  { font-size: 0.78rem; }
+  .section-header h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .matches-container {
+    /* 3 cards visible (~300px) — table is immediately below after one scroll */
+    max-height: 38vh;
+    gap: 0.85rem;
+  }
+
+  .match-card {
+    padding: 1rem;
+    gap: 0.6rem;
+  }
+
+  .team-btn {
+    padding: 0.7rem 0.4rem;
+    font-size: 0.875rem;
+    border-radius: 0.65rem;
+  }
+
+  .btn-logo {
+    width: 20px;
+    height: 20px;
+  }
+
+  th, td {
+    padding: 0.7rem 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .team-logo-img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .status-badge {
+    min-width: 80px;
+    font-size: 0.68rem;
+    padding: 0.28rem 0.5rem;
+  }
+}
+
+/* ── Phone (≤ 480px) — Galaxy A51, iPhone SE, etc. ── */
+@media (max-width: 480px) {
+  header {
+    padding: 1.1rem 0.875rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  #last-updated {
+    font-size: 0.78rem;
+  }
+
+  .btn-reset {
+    width: 100%;
+    max-width: 260px;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .dashboard {
+    padding: 0 0.625rem 2rem;
+    gap: 1rem;
+  }
+
+  .matches-section,
+  .points-table-section {
+    padding: 1rem 0.75rem;
+    border-radius: 1rem;
+    overflow: visible;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .section-header h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .matches-container {
+    /* ~2.5 cards visible — Points Table is immediately reachable below */
+    max-height: 30vh;
+    gap: 0.65rem;
+    padding-right: 0;
+  }
+
+  .match-card {
+    padding: 0.75rem 0.65rem;
+    gap: 0.45rem;
+    border-radius: 0.75rem;
+  }
+
+  .match-header {
+    font-size: 0.7rem;
+  }
+
+  .match-venue {
+    font-size: 0.65rem;
+  }
+
+  .match-teams {
+    gap: 0.4rem;
+  }
+
+  .team-btn {
+    padding: 0.6rem 0.25rem;
+    font-size: 0.78rem;
+    border-radius: 0.55rem;
+    gap: 0.25rem;
+  }
+
+  .btn-logo {
+    width: 16px;
+    height: 16px;
+  }
+
+  .vs-text {
+    font-size: 0.7rem;
+    padding: 0;
+  }
+
+  /* ── Points table: all columns visible on mobile ──
+   *
+   * Column order: Pos | Team | M | W | L | Pts | NRR | Qual% | Status
+   *
+   * Strategy: reduce padding and font size so all 9 columns fit within
+   * the horizontally-scrollable table-container without hiding any column.
+   * The table has min-width: 420px so it scrolls rather than wraps.
+   */
+  table {
+    min-width: 420px;
+  }
+
+  th, td {
+    padding: 0.5rem 0.28rem;
+    font-size: 0.72rem;
+  }
+
+  /* "M" column is back — do NOT hide it */
+  th:nth-child(3),
+  td:nth-child(3) {
+    display: table-cell;
+  }
+
+  .team-logo-img {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Team name truncates gracefully so the cell doesn't blow out */
+  .team-cell {
+    gap: 0.4rem;
+  }
+
+  .team-cell span {
+    max-width: 72px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qual-percent {
+    font-size: 0.72rem;
+  }
+
+  .status-badge {
+    min-width: 0;
+    width: auto;
+    font-size: 0.6rem;
+    padding: 0.2rem 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .cutoff-cell {
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+  }
 }
