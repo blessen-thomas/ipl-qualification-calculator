@@ -96,7 +96,7 @@ So I built my own modern playoff predictor with an interactive interface and dyn
 
 ## Live Demo
 
-Coming soon via GitHub Pages.
+https://blessen-thomas.github.io/ipl-qualification-calculator/
 
 ---
 
