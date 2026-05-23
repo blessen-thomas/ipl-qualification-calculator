@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0a0f1c">
-  <title>IPL Playoff Predictor 2026</title>
-  <meta name="description" content="Predict IPL 2026 playoff qualification chances. Click match outcomes to see live simulation results.">
+  <title>IPL Playoff Predictor</title>
+  <meta name="description" content="Predict IPL playoff qualification chances across multiple seasons. Click match outcomes to see live simulation results.">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,6 +14,20 @@
   <header>
     <h1>IPL Playoff Predictor</h1>
     <p>Click a team to predict the winner — qualification chances update live.</p>
+
+    <!-- Season selector -->
+    <div class="season-row">
+      <div class="season-selector-wrap">
+        <label for="season-select" class="season-label">Season</label>
+        <div class="season-select-box">
+          <select id="season-select" class="season-select" aria-label="Select IPL season">
+            <!-- Options injected by script.js from SEASONS registry -->
+          </select>
+          <span class="season-select-arrow">▾</span>
+        </div>
+      </div>
+    </div>
+
     <div class="header-actions">
       <span id="last-updated"></span>
       <button id="reset-btn" class="btn-reset">Reset Predictions</button>
@@ -22,10 +36,10 @@
 
   <main class="dashboard">
 
-    <!-- Left panel: Upcoming Matches -->
+    <!-- Left panel: Upcoming or Completed Matches -->
     <section class="matches-section">
       <div class="section-header">
-        <h2>Upcoming Matches</h2>
+        <h2 id="matches-section-title">Upcoming Matches</h2>
       </div>
       <!-- Populated by script.js → renderMatches() -->
       <div id="matches-container" class="matches-container"></div>

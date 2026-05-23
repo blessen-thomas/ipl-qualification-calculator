@@ -1,44 +1,50 @@
 /**
- * script.js
+ * script.js — IPL Playoff Predictor
  * ─────────────────────────────────────────────────────────────────────────────
- * IPL Playoff Predictor — main UI logic.
  *
- * Architecture (simple, static, GitHub Pages compatible):
+ * Architecture
+ * ────────────
+ *  SEASONS registry  — one entry per season JSON file; add new seasons here
+ *  seasonData        — raw JSON loaded from data/ipl20XX.json (never mutated)
+ *  predictions       — user's match picks { matchNumber: winnerId }
+ *                      persisted to localStorage per season
  *
- *   1. On page load → fetch data/ipl2026.json
- *   2. Store original data in module-level variables (never mutated)
- *   3. Render match cards (left panel) — each card has two clickable team btns
- *   4. Render points table (right panel) with Monte Carlo qual % from simulator.js
- *   5. User clicks a team button → prediction stored → both panels re-render
- *   6. "Reset Predictions" → clear predictions → re-render from original data
+ *  Data flow
+ *  ─────────
+ *    data/ipl20XX.json
+ *        │
+ *        ▼
+ *    loadSeason(key)  →  seasonData
+ *        │
+ *        ├─ predictions{}
+ *        │
+ *        ▼
+ *    renderSeason()
+ *        ├─ renderMatches()   — left panel
+ *        └─ renderTable()     — right panel → Simulator.simulate()
  *
- * Data flow:
- *   ipl2026.json → loadData() → originalStandings / originalMatches
- *                                        ↓
- *                             predictions{} (user picks)
- *                                        ↓
- *                    renderMatches()   renderTable()
- *                                        ↓
- *                              Simulator.simulate()
+ *  localStorage keys
+ *  ─────────────────
+ *    ipl_active_season        — last selected season key, e.g. "ipl2026"
+ *    ipl_predictions_{key}    — saved predictions object for that season
  */
 
-// ─── DOM refs ─────────────────────────────────────────────────────────────────
-const matchesContainer = document.getElementById('matches-container');
-const tableBody        = document.getElementById('table-body');
-const lastUpdatedEl    = document.getElementById('last-updated');
-const resetBtn         = document.getElementById('reset-btn');
+'use strict';
 
-// ─── App state ────────────────────────────────────────────────────────────────
-// Originals are set once on load and never changed — they are the source of truth.
-let originalStandings = [];
-let originalMatches   = [];
+/* ─────────────────────────────────────────────────────────────────────────────
+   SEASONS REGISTRY
+   To add a new season: append one object here and drop data/ipl20XX.json
+   in the data/ folder. No other changes needed.
+   ───────────────────────────────────────────────────────────────────────────── */
+const SEASONS = [
+  { key: 'ipl2026', label: 'IPL 2026', file: 'data/ipl2026.json' },
+  { key: 'ipl2025', label: 'IPL 2025', file: 'data/ipl2025.json' },
+  { key: 'ipl2024', label: 'IPL 2024', file: 'data/ipl2024.json' },
+];
 
-// User's match predictions: { matchNumber: winnerId }
-// Toggling the same team again removes the prediction.
-let predictions = {};
-
-// ─── Team logo paths ──────────────────────────────────────────────────────────
-// Maps team ID → logo file. Add new teams here for future seasons.
+/* ─────────────────────────────────────────────────────────────────────────────
+   TEAM LOGO MAP  —  shared across all seasons
+   ───────────────────────────────────────────────────────────────────────────── */
 const LOGOS = {
   RCB:  'assets/logos/RCB.png',
   MI:   'assets/logos/MI.png',
@@ -52,102 +58,244 @@ const LOGOS = {
   PBKS: 'assets/logos/PBKS.png',
 };
 
-// ─── Data loading ─────────────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────────
+   DOM REFERENCES
+   ───────────────────────────────────────────────────────────────────────────── */
+const matchesContainer    = document.getElementById('matches-container');
+const tableBody           = document.getElementById('table-body');
+const lastUpdatedEl       = document.getElementById('last-updated');
+const resetBtn            = document.getElementById('reset-btn');
+const seasonSelect        = document.getElementById('season-select');
+const matchesSectionTitle = document.getElementById('matches-section-title');
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   APP STATE
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/** Active season key, e.g. "ipl2026" */
+let activeSeasonKey = 'ipl2026';
+
+/** Raw season data — set once per load, never mutated */
+let seasonData = {
+  season:           '',
+  lastUpdated:      '',
+  seasonCompleted:  false,
+  standings:        [],
+  upcomingMatches:  [],
+  completedMatches: [],
+  qualificationData: null,
+};
+
+/** User's predictions for the active season: { matchNumber: winnerId } */
+let predictions = {};
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LOCALSTORAGE
+   ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Fetch data/ipl2026.json and boot the UI.
- * This is the only place data is loaded from — no APIs, no scraping.
+ * Persist the active season key and current predictions to localStorage.
+ * Called after every prediction change and on season switch.
  */
-async function loadData() {
+function saveSeasonState() {
   try {
-    const res = await fetch('./data/ipl2026.json');
+    localStorage.setItem('ipl_active_season', activeSeasonKey);
+    localStorage.setItem(
+      `ipl_predictions_${activeSeasonKey}`,
+      JSON.stringify(predictions)
+    );
+  } catch (_) { /* private browsing — fail silently */ }
+}
+
+/**
+ * Restore saved predictions for a season key from localStorage.
+ *
+ * @param {string} key
+ * @returns {Object} predictions map
+ */
+function loadSavedPredictions(key) {
+  try {
+    const raw = localStorage.getItem(`ipl_predictions_${key}`);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+/**
+ * Return the last active season key from localStorage,
+ * falling back to the first entry in SEASONS.
+ *
+ * @returns {string}
+ */
+function getSavedSeasonKey() {
+  try {
+    const saved = localStorage.getItem('ipl_active_season');
+    if (saved && SEASONS.some(s => s.key === saved)) return saved;
+  } catch (_) {}
+  return SEASONS[0].key;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SEASON SELECTOR
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/** Populate the <select> from the SEASONS registry. Called once on boot. */
+function buildSeasonSelector() {
+  seasonSelect.innerHTML = '';
+  SEASONS.forEach(s => {
+    const opt       = document.createElement('option');
+    opt.value       = s.key;
+    opt.textContent = s.label;
+    seasonSelect.appendChild(opt);
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SEASON LOADING
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Fetch a season JSON file, hydrate state, and re-render the UI.
+ * Does NOT reload the page.
+ *
+ * @param {string} key  Season key from SEASONS registry, e.g. "ipl2026"
+ */
+async function loadSeason(key) {
+  const season = SEASONS.find(s => s.key === key);
+  if (!season) { console.error('Unknown season key:', key); return; }
+
+  activeSeasonKey    = key;
+  seasonSelect.value = key;
+
+  // Show a brief loading placeholder
+  if (matchesContainer) {
+    matchesContainer.innerHTML =
+      '<p style="color:var(--text-secondary);padding:1.5rem;text-align:center;opacity:0.6;">Loading…</p>';
+  }
+  if (tableBody) tableBody.innerHTML = '';
+
+  try {
+    const res = await fetch(`./${season.file}?v=${Date.now()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
-    originalStandings = data.standings       || [];
-    originalMatches   = data.upcomingMatches || [];
-    predictions       = {};
+    // Deep-copy into seasonData so originals are never mutated
+    seasonData = {
+      season:           data.season           || key.replace('ipl', ''),
+      lastUpdated:      data.lastUpdated       || '',
+      seasonCompleted:  data.seasonCompleted   || false,
+      standings:        (data.standings        || []).map(t => ({ ...t })),
+      upcomingMatches:  (data.upcomingMatches  || []).map(m => ({ ...m })),
+      completedMatches: (data.completedMatches || []).map(m => ({ ...m })),
+      qualificationData: data.qualificationData || null,
+    };
 
-    if (lastUpdatedEl && data.lastUpdated) {
-      lastUpdatedEl.textContent = `Updated: ${data.lastUpdated}`;
-    }
+    // Restore saved predictions for this season
+    predictions = loadSavedPredictions(key);
+    saveSeasonState();
 
-    render();
+    renderSeason();
   } catch (err) {
-    console.error('Failed to load ipl2026.json:', err);
+    console.error(`Failed to load ${season.file}:`, err);
     if (matchesContainer) {
       matchesContainer.innerHTML =
-        '<p style="color:#ef4444;padding:1rem;text-align:center;">' +
-        'Could not load match data. Check that data/ipl2026.json exists.</p>';
+        `<p style="color:#ef4444;padding:1rem;text-align:center;">
+           Could not load ${season.file}.<br>
+           <small style="opacity:0.7">${err.message}</small>
+         </p>`;
     }
   }
 }
 
-// ─── Render orchestrator ──────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────────
+   RENDER ORCHESTRATOR
+   ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Re-render both panels. Called on load and after every prediction change.
- * Builds the "matches with winner flags" list that the simulator needs.
+ * Re-render the full UI from current state.
+ * Called after load and after every prediction change.
  */
-function render() {
-  // Attach winner flags to each match based on current predictions
-  const matchesWithPredictions = originalMatches.map(m => ({
-    ...m,
-    winner: predictions[m.matchNumber] || null,
-  }));
+function renderSeason() {
+  const isCompleted = seasonData.seasonCompleted;
 
-  renderMatches(matchesWithPredictions);
-  renderTable(originalStandings, matchesWithPredictions);
+  // ── Header chrome ──
+  if (lastUpdatedEl && seasonData.lastUpdated) {
+    lastUpdatedEl.textContent = `Updated: ${seasonData.lastUpdated}`;
+  }
+
+  // ── Which matches to show ──
+  // Live season  → upcomingMatches (interactive)
+  // Completed    → completedMatches (read-only, winner already set in JSON)
+  const matchesToShow = isCompleted
+    ? seasonData.completedMatches
+    : seasonData.upcomingMatches;
+
+  // For live seasons, overlay the user's predictions onto the match list
+  const matchesForRender = isCompleted
+    ? matchesToShow                          // completed: use JSON winners as-is
+    : matchesToShow.map(m => ({
+        ...m,
+        winner: predictions[m.matchNumber] || null,
+      }));
+
+  // ── Section title ──
+  if (matchesSectionTitle) {
+    matchesSectionTitle.textContent = isCompleted ? 'Completed Matches' : 'Upcoming Matches';
+  }
+
+  renderMatches(matchesForRender, !isCompleted);
+  renderTable(seasonData.standings, matchesForRender, isCompleted);
 }
 
-// ─── Match cards ──────────────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────────
+   MATCH CARDS
+   ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Render interactive match cards into the left panel.
+ * Render match cards into the left panel.
  *
- * Each card shows:
- *   - Match number + formatted date
- *   - Venue (if present in JSON)
- *   - Two team buttons — clicking one predicts that team as winner
- *     Clicking the already-selected team toggles the prediction off.
- *
- * @param {Array} matches - upcomingMatches with optional .winner set
+ * @param {Array}   matches     - Match objects (with optional .winner)
+ * @param {boolean} interactive - True for live seasons; false for completed
  */
-function renderMatches(matches) {
+function renderMatches(matches, interactive) {
   if (!matchesContainer) return;
   matchesContainer.innerHTML = '';
 
   if (matches.length === 0) {
     matchesContainer.innerHTML =
       '<p style="color:var(--text-secondary);padding:1rem;text-align:center;">' +
-      'No upcoming matches in the JSON.</p>';
+      'No matches to display for this season.</p>';
     return;
   }
 
   for (const match of matches) {
-    const predicted = match.winner; // null or a team ID
-
-    // CSS classes for winner/loser highlight
+    const predicted = match.winner;
     const cls1 = predicted ? (predicted === match.team1 ? 'selected' : 'loser') : '';
     const cls2 = predicted ? (predicted === match.team2 ? 'selected' : 'loser') : '';
 
-    // Logo HTML — silently hides if the image file is missing
     const logo = id =>
       LOGOS[id]
         ? `<img src="${LOGOS[id]}" class="btn-logo" alt="${id}" onerror="this.style.display='none'">`
         : '';
 
-    // Format date as "Fri, 9 May" if the field is present
     let dateStr = '';
     if (match.date) {
       const d = new Date(match.date);
       if (!isNaN(d)) {
-        dateStr = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+        dateStr = d.toLocaleDateString('en-IN', {
+          weekday: 'short', day: 'numeric', month: 'short',
+        });
       }
     }
 
+    // Completed matches show the actual winner below the teams row
+    const winnerLabel = (!interactive && match.winner)
+      ? `<div class="match-result-label">Winner: <strong>${match.winner}</strong></div>`
+      : '';
+
     const card = document.createElement('div');
-    card.className = 'match-card';
+    card.className = 'match-card' + (!interactive ? ' match-card--completed' : '');
     card.innerHTML = `
       <div class="match-header">
         <span>Match ${match.matchNumber}</span>
@@ -155,20 +303,28 @@ function renderMatches(matches) {
       </div>
       ${match.venue ? `<div class="match-venue">${match.venue}</div>` : ''}
       <div class="match-teams">
-        <button class="team-btn ${cls1}" data-match="${match.matchNumber}" data-team="${match.team1}">
+        <button class="team-btn ${cls1}"
+                data-match="${match.matchNumber}"
+                data-team="${match.team1}"
+                ${!interactive ? 'disabled' : ''}>
           ${logo(match.team1)}${match.team1}
         </button>
         <span class="vs-text">VS</span>
-        <button class="team-btn ${cls2}" data-match="${match.matchNumber}" data-team="${match.team2}">
+        <button class="team-btn ${cls2}"
+                data-match="${match.matchNumber}"
+                data-team="${match.team2}"
+                ${!interactive ? 'disabled' : ''}>
           ${logo(match.team2)}${match.team2}
         </button>
       </div>
+      ${winnerLabel}
     `;
 
     matchesContainer.appendChild(card);
   }
 
-  // Attach click handlers via event delegation on the container
+  if (!interactive) return; // No click handlers for completed seasons
+
   matchesContainer.querySelectorAll('.team-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const matchNum = parseInt(btn.dataset.match, 10);
@@ -181,52 +337,55 @@ function renderMatches(matches) {
         predictions[matchNum] = teamId;
       }
 
-      render(); // Re-render both panels
+      saveSeasonState();
+      renderSeason();
     });
   });
 }
 
-// ─── Points table ─────────────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────────
+   POINTS TABLE
+   ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Render the points table with live Monte Carlo qualification percentages.
+ * Render the points table.
  *
- * Steps:
- *   1. Run Simulator.simulate() — it internally applies predictions and
- *      simulates all remaining undecided matches 10 000 times.
- *   2. Apply predictions to a working copy of standings for display purposes
- *      (so the Pts/W/L columns reflect the user's picks).
- *   3. Sort by Points → Wins → NRR.
- *   4. Inject rows, inserting a "PLAYOFF CUTOFF" separator after position 4.
+ * Live season    → Monte Carlo simulation drives Qual % and Status badges
+ * Completed      → Final standings shown; Qual % replaced with Qualified/Eliminated
  *
- * @param {Array} teams   - Original standings (never mutated here)
- * @param {Array} matches - Matches with .winner flags applied
+ * @param {Array}   teams       - Base standings from seasonData
+ * @param {Array}   matches     - Matches with .winner flags
+ * @param {boolean} finalView   - True for completed seasons
  */
-function renderTable(teams, matches) {
+function renderTable(teams, matches, finalView) {
   if (!tableBody) return;
   tableBody.innerHTML = '';
 
-  // ── Run simulation first (uses original standings + prediction flags) ──
-  const qualPct = Simulator.simulate(teams, matches);
+  // ── Qualification data ──
+  const qualPct = finalView
+    ? buildFinalQualPct(teams)
+    : Simulator.simulate(teams, matches);
 
-  // ── Build display standings: apply predictions to a working copy ──
+  // ── Apply live predictions to a display copy ──
   const display = teams.map(t => ({ ...t }));
 
-  for (const match of matches) {
-    if (!match.winner) continue;
-    const loserId = match.winner === match.team1 ? match.team2 : match.team1;
-    const winner  = display.find(t => t.id === match.winner);
-    const loser   = display.find(t => t.id === loserId);
-    if (winner && loser) {
-      winner.points += 2;
-      winner.wins   += 1;
-      winner.played += 1;
-      loser.losses  += 1;
-      loser.played  += 1;
+  if (!finalView) {
+    for (const match of matches) {
+      if (!match.winner) continue;
+      const loserId = match.winner === match.team1 ? match.team2 : match.team1;
+      const winner  = display.find(t => t.id === match.winner);
+      const loser   = display.find(t => t.id === loserId);
+      if (winner && loser) {
+        winner.points += 2;
+        winner.wins   += 1;
+        winner.played += 1;
+        loser.losses  += 1;
+        loser.played  += 1;
+      }
     }
   }
 
-  // ── Sort by Points → Wins → NRR ──
+  // ── Sort: Points → Wins → NRR ──
   display.sort((a, b) => {
     if (b.points !== a.points) return b.points - a.points;
     if (b.wins   !== a.wins)   return b.wins   - a.wins;
@@ -235,24 +394,32 @@ function renderTable(teams, matches) {
 
   // ── Render rows ──
   display.forEach((team, idx) => {
-    // Insert the playoff cutoff line between position 4 and 5
+    // Playoff cutoff separator between position 4 and 5
     if (idx === 4) {
       const cutoff = document.createElement('tr');
       cutoff.className = 'cutoff-row';
-      cutoff.innerHTML =
-        '<td colspan="9" class="cutoff-cell">── PLAYOFF CUTOFF ──</td>';
+      cutoff.innerHTML = '<td colspan="9" class="cutoff-cell">── PLAYOFF CUTOFF ──</td>';
       tableBody.appendChild(cutoff);
     }
 
     const row = document.createElement('tr');
-    // Stagger the fade-in animation per row
     row.style.animationDelay = `${idx * 0.04}s`;
 
     const pct     = parseFloat(qualPct[team.id] ?? 0);
-    const nrrStr  = (team.nrr >= 0 ? '+' : '') + team.nrr.toFixed(2);
+    const nrrStr  = (team.nrr >= 0 ? '+' : '') + parseFloat(team.nrr).toFixed(2);
     const logoHtml = LOGOS[team.id]
       ? `<img src="${LOGOS[team.id]}" class="team-logo-img" alt="${team.id}" onerror="this.style.display='none'">`
       : '';
+
+    const qualCell = finalView
+      ? (idx < 4
+          ? '<span class="status-badge status-qualified">Qualified</span>'
+          : '<span class="status-badge status-eliminated">Eliminated</span>')
+      : `<span class="qual-percent">${pct.toFixed(1)}%</span>`;
+
+    const statusCell = finalView
+      ? (idx < 4 ? '🏆' : '—')
+      : statusBadge(pct);
 
     row.innerHTML = `
       <td>${idx + 1}</td>
@@ -267,24 +434,47 @@ function renderTable(teams, matches) {
       <td>${team.losses}</td>
       <td><strong>${team.points}</strong></td>
       <td>${nrrStr}</td>
-      <td class="qual-percent">${pct.toFixed(1)}%</td>
-      <td>${statusBadge(pct)}</td>
+      <td>${qualCell}</td>
+      <td>${statusCell}</td>
     `;
 
     tableBody.appendChild(row);
   });
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────────
+   HELPERS
+   ───────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Return a coloured status badge based on simulation qualification %.
- * Thresholds reflect realistic IPL scenarios — not fixed point cutoffs.
+ * Build a qual % map for a completed season.
+ * Uses qualificationData from the JSON if present; otherwise derives
+ * top-4 from the sorted standings.
  *
- * ≥ 75 %  → Qualified  (green)   — very likely in
- * ≥ 40 %  → Strong     (blue)    — genuine contender
- * ≥ 15 %  → Contender  (amber)   — still alive
- *  < 15 % → Weak       (red)     — long shot
+ * @param {Array} teams
+ * @returns {Object} { teamId: number }
+ */
+function buildFinalQualPct(teams) {
+  if (seasonData.qualificationData) return seasonData.qualificationData;
+
+  const sorted = [...teams].sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.wins   !== a.wins)   return b.wins   - a.wins;
+    return b.nrr - a.nrr;
+  });
+
+  const result = {};
+  sorted.forEach((t, i) => { result[t.id] = i < 4 ? 100 : 0; });
+  return result;
+}
+
+/**
+ * Return a coloured status badge based on Monte Carlo qualification %.
+ *
+ * ≥ 75 %  → Qualified  (green)
+ * ≥ 40 %  → Strong     (blue)
+ * ≥ 15 %  → Contender  (amber)
+ *  < 15 % → Weak       (red)
  *
  * @param {number} pct
  * @returns {string} HTML string
@@ -296,14 +486,20 @@ function statusBadge(pct) {
   return '<span class="status-badge status-eliminated">Weak</span>';
 }
 
-// ─── Reset button ─────────────────────────────────────────────────────────────
+/* ─────────────────────────────────────────────────────────────────────────────
+   EVENT WIRING
+   ───────────────────────────────────────────────────────────────────────────── */
 
-if (resetBtn) {
-  resetBtn.addEventListener('click', () => {
-    predictions = {};
-    render();
-  });
-}
+seasonSelect.addEventListener('change', () => loadSeason(seasonSelect.value));
 
-// ─── Boot ─────────────────────────────────────────────────────────────────────
-loadData();
+resetBtn.addEventListener('click', () => {
+  predictions = {};
+  saveSeasonState();
+  renderSeason();
+});
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BOOT
+   ───────────────────────────────────────────────────────────────────────────── */
+buildSeasonSelector();
+loadSeason(getSavedSeasonKey());

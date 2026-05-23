@@ -1,0 +1,42 @@
+{
+  "season": "2025",
+  "lastUpdated": "2025-05-25",
+  "seasonCompleted": true,
+  "standings": [
+    { "id": "RCB",  "name": "Royal Challengers Bengaluru", "played": 14, "wins": 10, "losses": 4, "points": 20, "nrr":  1.161 },
+    { "id": "PBKS", "name": "Punjab Kings",                "played": 14, "wins":  9, "losses": 5, "points": 18, "nrr":  0.527 },
+    { "id": "MI",   "name": "Mumbai Indians",              "played": 14, "wins":  8, "losses": 6, "points": 16, "nrr":  0.374 },
+    { "id": "SRH",  "name": "Sunrisers Hyderabad",         "played": 14, "wins":  8, "losses": 6, "points": 16, "nrr":  0.218 },
+    { "id": "DC",   "name": "Delhi Capitals",              "played": 14, "wins":  7, "losses": 7, "points": 14, "nrr":  0.091 },
+    { "id": "GT",   "name": "Gujarat Titans",              "played": 14, "wins":  7, "losses": 7, "points": 14, "nrr": -0.143 },
+    { "id": "CSK",  "name": "Chennai Super Kings",         "played": 14, "wins":  6, "losses": 8, "points": 12, "nrr": -0.212 },
+    { "id": "KKR",  "name": "Kolkata Knight Riders",       "played": 14, "wins":  5, "losses": 9, "points": 10, "nrr": -0.388 },
+    { "id": "RR",   "name": "Rajasthan Royals",            "played": 14, "wins":  4, "losses": 10,"points":  8, "nrr": -0.614 },
+    { "id": "LSG",  "name": "Lucknow Super Giants",        "played": 14, "wins":  3, "losses": 11,"points":  6, "nrr": -1.014 }
+  ],
+  "upcomingMatches": [],
+  "completedMatches": [
+    { "matchNumber": 1,  "team1": "MI",   "team2": "CSK",  "venue": "Mumbai",       "date": "2025-03-22", "winner": "MI"   },
+    { "matchNumber": 2,  "team1": "RCB",  "team2": "KKR",  "venue": "Bengaluru",    "date": "2025-03-23", "winner": "RCB"  },
+    { "matchNumber": 3,  "team1": "SRH",  "team2": "RR",   "venue": "Hyderabad",    "date": "2025-03-24", "winner": "SRH"  },
+    { "matchNumber": 4,  "team1": "GT",   "team2": "PBKS", "venue": "Ahmedabad",    "date": "2025-03-25", "winner": "PBKS" },
+    { "matchNumber": 5,  "team1": "DC",   "team2": "LSG",  "venue": "Delhi",        "date": "2025-03-26", "winner": "DC"   },
+    { "matchNumber": 6,  "team1": "CSK",  "team2": "RCB",  "venue": "Chennai",      "date": "2025-03-28", "winner": "RCB"  },
+    { "matchNumber": 7,  "team1": "KKR",  "team2": "SRH",  "venue": "Kolkata",      "date": "2025-03-29", "winner": "SRH"  },
+    { "matchNumber": 8,  "team1": "PBKS", "team2": "MI",   "venue": "Mullanpur",    "date": "2025-03-30", "winner": "MI"   },
+    { "matchNumber": 9,  "team1": "RR",   "team2": "DC",   "venue": "Jaipur",       "date": "2025-03-31", "winner": "DC"   },
+    { "matchNumber": 10, "team1": "LSG",  "team2": "GT",   "venue": "Lucknow",      "date": "2025-04-01", "winner": "GT"   }
+  ],
+  "qualificationData": {
+    "RCB":  100,
+    "PBKS": 100,
+    "MI":   100,
+    "SRH":  100,
+    "DC":     0,
+    "GT":     0,
+    "CSK":    0,
+    "KKR":    0,
+    "RR":     0,
+    "LSG":    0
+  }
+}

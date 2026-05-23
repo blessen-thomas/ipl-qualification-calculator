@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f1c">
+  <title>IPL Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       LOGIN SCREEN
+       Shown on page load. Hidden after correct password.
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">🏏</div>
+      <h1>IPL Admin Panel</h1>
+      <p>Enter your password to manage season data.</p>
+
+      <form class="login-form" id="login-form" autocomplete="off">
+        <div class="input-group">
+          <label for="password-input">Password</label>
+          <input
+            type="password"
+            id="password-input"
+            placeholder="Enter admin password"
+            autofocus
+          >
+        </div>
+        <div class="login-error" id="login-error">
+          ✕ &nbsp;Incorrect password. Access denied.
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+          Unlock Dashboard
+        </button>
+      </form>
+
+      <p style="margin-top:1.5rem;font-size:0.78rem;color:var(--text-muted);">
+        <a href="index.html" style="color:var(--text-secondary);text-decoration:none;">
+          ← Back to Predictor
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       ADMIN SHELL
+       Hidden until login succeeds.
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <div id="admin-shell">
+
+    <!-- Sticky header -->
+    <header class="admin-header">
+      <div class="admin-header-left">
+        <span style="font-size:1.3rem;">🏏</span>
+        <h1>IPL Admin</h1>
+        <span class="admin-badge">Local Only</span>
+      </div>
+      <div class="admin-header-right">
+        <!-- Season selector — future-proof for 2024/2025/2027 etc. -->
+        <select class="season-selector" id="season-select">
+          <option value="ipl2026" selected>IPL 2026</option>
+          <option value="ipl2025">IPL 2025</option>
+          <option value="ipl2024">IPL 2024</option>
+          <option value="ipl2027">IPL 2027</option>
+        </select>
+        <a href="index.html" class="btn btn-ghost btn-sm">← Predictor</a>
+        <button class="btn btn-danger btn-sm" id="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <!-- Tab navigation -->
+    <nav class="admin-nav" role="tablist">
+      <button class="nav-tab active" data-tab="fixtures"  role="tab">📅 Fixtures</button>
+      <button class="nav-tab"        data-tab="results"   role="tab">✅ Results</button>
+      <button class="nav-tab"        data-tab="standings" role="tab">📊 Standings</button>
+    </nav>
+
+    <!-- Main content -->
+    <main class="admin-content">
+
+      <!-- ── FIXTURES TAB ─────────────────────────────────────────────────── -->
+      <div class="tab-panel active" id="tab-fixtures">
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2>Upcoming Fixtures</h2>
+              <p>Add, edit or delete scheduled matches. Changes are in-memory until you export.</p>
+            </div>
+            <button class="btn btn-primary" id="add-fixture-btn">+ Add Fixture</button>
+          </div>
+
+          <div class="edit-table-wrap">
+            <table class="edit-table" id="fixtures-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Match No.</th>
+                  <th>Team 1</th>
+                  <th>Team 2</th>
+                  <th>Venue</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fixtures-tbody">
+                <!-- Populated by admin.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="fixtures-empty" style="display:none;">
+            <div class="empty-icon">📭</div>
+            <p>No upcoming fixtures. Add one above.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RESULTS TAB ──────────────────────────────────────────────────── -->
+      <div class="tab-panel" id="tab-results">
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2>Record Match Results</h2>
+              <p>
+                Select the winner for a completed match. Standings update automatically
+                and the fixture is removed from the upcoming list.
+              </p>
+            </div>
+          </div>
+
+          <div class="edit-table-wrap">
+            <table class="edit-table" id="results-table">
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Team 1</th>
+                  <th>Team 2</th>
+                  <th>Venue</th>
+                  <th>Date</th>
+                  <th>Winner</th>
+                  <th>Confirm</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody">
+                <!-- Populated by admin.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="results-empty" style="display:none;">
+            <div class="empty-icon">🏆</div>
+            <p>No upcoming fixtures to record results for.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── STANDINGS TAB ────────────────────────────────────────────────── -->
+      <div class="tab-panel" id="tab-standings">
+
+        <div class="panel-card">
+          <div class="panel-card-header">
+            <div>
+              <h2>Points Table</h2>
+              <p>Directly edit any team's stats. All fields are validated on export.</p>
+            </div>
+            <button class="btn btn-primary" id="add-team-btn">+ Add Team</button>
+          </div>
+
+          <div class="edit-table-wrap">
+            <table class="edit-table" id="standings-table">
+              <thead>
+                <tr>
+                  <th>Logo</th>
+                  <th>ID</th>
+                  <th>Team Name</th>
+                  <th>M</th>
+                  <th>W</th>
+                  <th>L</th>
+                  <th>Pts</th>
+                  <th>NRR</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody">
+                <!-- Populated by admin.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="standings-empty" style="display:none;">
+            <div class="empty-icon">📋</div>
+            <p>No teams found. Add one above.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Sticky export bar -->
+    <footer class="export-bar">
+      <div class="export-bar-info">
+        <strong id="export-season-label">IPL 2026</strong>
+        &nbsp;·&nbsp;
+        <span id="export-summary">Loading…</span>
+        <span class="unsaved-dot" id="unsaved-dot" style="display:none;" title="Unsaved changes"></span>
+      </div>
+      <div class="export-bar-actions">
+        <button class="btn btn-ghost" id="reload-btn">↺ Reload JSON</button>
+        <button class="btn btn-success btn-lg" id="export-btn">
+          ⬇ Download JSON
+        </button>
+      </div>
+    </footer>
+
+  </div><!-- /#admin-shell -->
+
+  <!-- ── Confirm dialog ── -->
+  <div id="confirm-overlay">
+    <div class="confirm-dialog">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-message">This action cannot be undone.</p>
+      <div class="confirm-dialog-actions">
+        <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,240 +1,51 @@
 {
   "season": "2026",
   "lastUpdated": "2026-05-08",
-
+  "seasonCompleted": false,
   "standings": [
-    {
-      "id": "SRH",
-      "name": "Sunrisers Hyderabad",
-      "played": 11,
-      "wins": 7,
-      "losses": 4,
-      "points": 14,
-      "nrr": 0.737
-    },
-    {
-      "id": "PBKS",
-      "name": "Punjab Kings",
-      "played": 10,
-      "wins": 6,
-      "losses": 3,
-      "points": 13,
-      "nrr": 0.571
-    },
-    {
-      "id": "RCB",
-      "name": "Royal Challengers Bengaluru",
-      "played": 10,
-      "wins": 6,
-      "losses": 4,
-      "points": 12,
-      "nrr": 1.234
-    },
-    {
-      "id": "RR",
-      "name": "Rajasthan Royals",
-      "played": 10,
-      "wins": 6,
-      "losses": 4,
-      "points": 12,
-      "nrr": 0.510
-    },
-    {
-      "id": "GT",
-      "name": "Gujarat Titans",
-      "played": 10,
-      "wins": 6,
-      "losses": 4,
-      "points": 12,
-      "nrr": -0.147
-    },
-    {
-      "id": "CSK",
-      "name": "Chennai Super Kings",
-      "played": 10,
-      "wins": 5,
-      "losses": 5,
-      "points": 10,
-      "nrr": 0.151
-    },
-    {
-      "id": "DC",
-      "name": "Delhi Capitals",
-      "played": 10,
-      "wins": 4,
-      "losses": 6,
-      "points": 8,
-      "nrr": -0.949
-    },
-    {
-      "id": "KKR",
-      "name": "Kolkata Knight Riders",
-      "played": 9,
-      "wins": 3,
-      "losses": 5,
-      "points": 7,
-      "nrr": -0.539
-    },
-    {
-      "id": "MI",
-      "name": "Mumbai Indians",
-      "played": 10,
-      "wins": 3,
-      "losses": 7,
-      "points": 6,
-      "nrr": -0.649
-    },
-    {
-      "id": "LSG",
-      "name": "Lucknow Super Giants",
-      "played": 10,
-      "wins": 3,
-      "losses": 7,
-      "points": 6,
-      "nrr": -0.934
-    }
+    { "id": "SRH",  "name": "Sunrisers Hyderabad",         "played": 11, "wins": 7, "losses": 4, "points": 14, "nrr":  0.737 },
+    { "id": "PBKS", "name": "Punjab Kings",                "played": 10, "wins": 6, "losses": 3, "points": 13, "nrr":  0.571 },
+    { "id": "RCB",  "name": "Royal Challengers Bengaluru", "played": 10, "wins": 6, "losses": 4, "points": 12, "nrr":  1.234 },
+    { "id": "RR",   "name": "Rajasthan Royals",            "played": 10, "wins": 6, "losses": 4, "points": 12, "nrr":  0.510 },
+    { "id": "GT",   "name": "Gujarat Titans",              "played": 10, "wins": 6, "losses": 4, "points": 12, "nrr": -0.147 },
+    { "id": "CSK",  "name": "Chennai Super Kings",         "played": 10, "wins": 5, "losses": 5, "points": 10, "nrr":  0.151 },
+    { "id": "DC",   "name": "Delhi Capitals",              "played": 11, "wins": 4, "losses": 7, "points":  8, "nrr": -1.154 },
+    { "id": "KKR",  "name": "Kolkata Knight Riders",       "played": 10, "wins": 4, "losses": 5, "points":  9, "nrr": -0.169 },
+    { "id": "MI",   "name": "Mumbai Indians",              "played": 10, "wins": 3, "losses": 7, "points":  6, "nrr": -0.649 },
+    { "id": "LSG",  "name": "Lucknow Super Giants",        "played": 10, "wins": 3, "losses": 7, "points":  6, "nrr": -0.934 }
   ],
-
   "upcomingMatches": [
-    {
-      "matchNumber": 51,
-      "team1": "DC",
-      "team2": "KKR",
-      "venue": "Delhi",
-      "date": "2026-05-08"
-    },
-    {
-      "matchNumber": 52,
-      "team1": "RR",
-      "team2": "GT",
-      "venue": "Jaipur",
-      "date": "2026-05-09"
-    },
-    {
-      "matchNumber": 53,
-      "team1": "CSK",
-      "team2": "LSG",
-      "venue": "Chennai",
-      "date": "2026-05-10"
-    },
-    {
-      "matchNumber": 54,
-      "team1": "RCB",
-      "team2": "MI",
-      "venue": "Raipur",
-      "date": "2026-05-10"
-    },
-    {
-      "matchNumber": 55,
-      "team1": "PBKS",
-      "team2": "DC",
-      "venue": "Dharamshala",
-      "date": "2026-05-11"
-    },
-    {
-      "matchNumber": 56,
-      "team1": "GT",
-      "team2": "SRH",
-      "venue": "Ahmedabad",
-      "date": "2026-05-12"
-    },
-    {
-      "matchNumber": 57,
-      "team1": "RCB",
-      "team2": "KKR",
-      "venue": "Raipur",
-      "date": "2026-05-13"
-    },
-    {
-      "matchNumber": 58,
-      "team1": "PBKS",
-      "team2": "MI",
-      "venue": "Dharamshala",
-      "date": "2026-05-14"
-    },
-    {
-      "matchNumber": 59,
-      "team1": "LSG",
-      "team2": "CSK",
-      "venue": "Lucknow",
-      "date": "2026-05-15"
-    },
-    {
-      "matchNumber": 60,
-      "team1": "KKR",
-      "team2": "GT",
-      "venue": "Kolkata",
-      "date": "2026-05-16"
-    },
-    {
-      "matchNumber": 61,
-      "team1": "PBKS",
-      "team2": "RCB",
-      "venue": "Dharamshala",
-      "date": "2026-05-17"
-    },
-    {
-      "matchNumber": 62,
-      "team1": "DC",
-      "team2": "RR",
-      "venue": "Delhi",
-      "date": "2026-05-17"
-    },
-    {
-      "matchNumber": 63,
-      "team1": "CSK",
-      "team2": "SRH",
-      "venue": "Chennai",
-      "date": "2026-05-18"
-    },
-    {
-      "matchNumber": 64,
-      "team1": "RR",
-      "team2": "LSG",
-      "venue": "Jaipur",
-      "date": "2026-05-19"
-    },
-    {
-      "matchNumber": 65,
-      "team1": "KKR",
-      "team2": "MI",
-      "venue": "Kolkata",
-      "date": "2026-05-20"
-    },
-    {
-      "matchNumber": 66,
-      "team1": "GT",
-      "team2": "CSK",
-      "venue": "Ahmedabad",
-      "date": "2026-05-21"
-    },
-    {
-      "matchNumber": 67,
-      "team1": "SRH",
-      "team2": "RCB",
-      "venue": "Hyderabad",
-      "date": "2026-05-22"
-    },
-    {
-      "matchNumber": 68,
-      "team1": "MI",
-      "team2": "PBKS",
-      "venue": "Mumbai",
-      "date": "2026-05-23"
-    },
-    {
-      "matchNumber": 69,
-      "team1": "LSG",
-      "team2": "DC",
-      "venue": "Lucknow",
-      "date": "2026-05-24"
-    },
-    {
-      "matchNumber": 70,
-      "team1": "SRH",
-      "team2": "RR",
-      "venue": "Hyderabad",
-      "date": "2026-05-25"
-    }
-  ]
+    { "matchNumber": 52, "team1": "RR",   "team2": "GT",   "venue": "Jaipur",       "date": "2026-05-09" },
+    { "matchNumber": 53, "team1": "CSK",  "team2": "LSG",  "venue": "Chennai",      "date": "2026-05-10" },
+    { "matchNumber": 54, "team1": "RCB",  "team2": "MI",   "venue": "Raipur",       "date": "2026-05-10" },
+    { "matchNumber": 55, "team1": "PBKS", "team2": "DC",   "venue": "Dharamshala",  "date": "2026-05-11" },
+    { "matchNumber": 56, "team1": "GT",   "team2": "SRH",  "venue": "Ahmedabad",    "date": "2026-05-12" },
+    { "matchNumber": 57, "team1": "RCB",  "team2": "KKR",  "venue": "Raipur",       "date": "2026-05-13" },
+    { "matchNumber": 58, "team1": "PBKS", "team2": "MI",   "venue": "Dharamshala",  "date": "2026-05-14" },
+    { "matchNumber": 59, "team1": "LSG",  "team2": "CSK",  "venue": "Lucknow",      "date": "2026-05-15" },
+    { "matchNumber": 60, "team1": "KKR",  "team2": "GT",   "venue": "Kolkata",      "date": "2026-05-16" },
+    { "matchNumber": 61, "team1": "PBKS", "team2": "RCB",  "venue": "Dharamshala",  "date": "2026-05-17" },
+    { "matchNumber": 62, "team1": "DC",   "team2": "RR",   "venue": "Delhi",        "date": "2026-05-17" },
+    { "matchNumber": 63, "team1": "CSK",  "team2": "SRH",  "venue": "Chennai",      "date": "2026-05-18" },
+    { "matchNumber": 64, "team1": "RR",   "team2": "LSG",  "venue": "Jaipur",       "date": "2026-05-19" },
+    { "matchNumber": 65, "team1": "KKR",  "team2": "MI",   "venue": "Kolkata",      "date": "2026-05-20" },
+    { "matchNumber": 66, "team1": "GT",   "team2": "CSK",  "venue": "Ahmedabad",    "date": "2026-05-21" },
+    { "matchNumber": 67, "team1": "SRH",  "team2": "RCB",  "venue": "Hyderabad",    "date": "2026-05-22" },
+    { "matchNumber": 68, "team1": "MI",   "team2": "PBKS", "venue": "Mumbai",       "date": "2026-05-23" },
+    { "matchNumber": 69, "team1": "LSG",  "team2": "DC",   "venue": "Lucknow",      "date": "2026-05-24" },
+    { "matchNumber": 70, "team1": "SRH",  "team2": "RR",   "venue": "Hyderabad",    "date": "2026-05-25" }
+  ],
+  "completedMatches": [
+    { "matchNumber": 1,  "team1": "CSK",  "team2": "MI",   "venue": "Chennai",      "date": "2026-03-22", "winner": "CSK"  },
+    { "matchNumber": 2,  "team1": "KKR",  "team2": "RCB",  "venue": "Kolkata",      "date": "2026-03-23", "winner": "RCB"  },
+    { "matchNumber": 3,  "team1": "SRH",  "team2": "RR",   "venue": "Hyderabad",    "date": "2026-03-24", "winner": "SRH"  },
+    { "matchNumber": 4,  "team1": "GT",   "team2": "PBKS", "venue": "Ahmedabad",    "date": "2026-03-25", "winner": "PBKS" },
+    { "matchNumber": 5,  "team1": "DC",   "team2": "LSG",  "venue": "Delhi",        "date": "2026-03-26", "winner": "DC"   },
+    { "matchNumber": 6,  "team1": "MI",   "team2": "KKR",  "venue": "Mumbai",       "date": "2026-03-28", "winner": "KKR"  },
+    { "matchNumber": 7,  "team1": "RCB",  "team2": "CSK",  "venue": "Bengaluru",    "date": "2026-03-29", "winner": "RCB"  },
+    { "matchNumber": 8,  "team1": "RR",   "team2": "GT",   "venue": "Jaipur",       "date": "2026-03-30", "winner": "RR"   },
+    { "matchNumber": 9,  "team1": "PBKS", "team2": "SRH",  "venue": "Mullanpur",    "date": "2026-03-31", "winner": "SRH"  },
+    { "matchNumber": 10, "team1": "LSG",  "team2": "DC",   "venue": "Lucknow",      "date": "2026-04-01", "winner": "LSG"  }
+  ],
+  "qualificationData": null
 }

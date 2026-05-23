@@ -444,6 +444,137 @@ tr:hover .team-logo-img {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   MULTI-SEASON UI COMPONENTS
+   New elements added for the season selector, badges, and replay mode.
+   All existing styles above are untouched.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Season selector row ── */
+.season-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.season-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.season-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Custom select wrapper — gives us the arrow and glassmorphism look */
+.season-select-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.season-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(17, 25, 40, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.45rem 2.2rem 0.45rem 1rem;
+  cursor: pointer;
+  outline: none;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  /* Ensure dropdown options are readable */
+  color-scheme: dark;
+}
+
+.season-select:focus {
+  border-color: rgba(59, 130, 246, 0.6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.season-select option {
+  background: #0f172a;
+  color: var(--text-primary);
+}
+
+/* Custom dropdown arrow */
+.season-select-arrow {
+  position: absolute;
+  right: 0.75rem;
+  pointer-events: none;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* ── Season completed badge ── — removed */
+
+/* ── Completed match card variant ── */
+/* Slightly muted compared to interactive cards */
+.match-card--completed {
+  opacity: 0.82;
+  cursor: default;
+}
+
+.match-card--completed:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Disabled team buttons inside completed cards */
+.match-card--completed .team-btn:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Winner label shown inside completed match cards */
+.match-result-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-align: center;
+  padding-top: 0.1rem;
+}
+
+.match-result-label strong {
+  color: #34d399;
+}
+
+/* ── Responsive additions for new elements ── */
+@media (max-width: 768px) {
+  .season-row {
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .season-select {
+    font-size: 0.82rem;
+    padding: 0.4rem 2rem 0.4rem 0.875rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .season-row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .season-select {
+    font-size: 0.8rem;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
    RESPONSIVE BREAKPOINTS
    ─────────────────────────────────────────────────────────────────────────────
    Three tiers:

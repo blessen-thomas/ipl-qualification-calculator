@@ -1,0 +1,59 @@
+{
+  "season": "2024",
+  "lastUpdated": "2024-04-21",
+  "seasonCompleted": false,
+
+  "standings": [
+    { "id": "RR",   "name": "Rajasthan Royals",            "played": 7, "wins": 6, "losses": 1, "points": 12, "nrr":  0.677 },
+    { "id": "KKR",  "name": "Kolkata Knight Riders",       "played": 7, "wins": 5, "losses": 2, "points": 10, "nrr":  1.206 },
+    { "id": "SRH",  "name": "Sunrisers Hyderabad",         "played": 7, "wins": 5, "losses": 2, "points": 10, "nrr":  0.914 },
+    { "id": "CSK",  "name": "Chennai Super Kings",         "played": 7, "wins": 4, "losses": 3, "points":  8, "nrr":  0.529 },
+    { "id": "LSG",  "name": "Lucknow Super Giants",        "played": 7, "wins": 4, "losses": 3, "points":  8, "nrr":  0.123 },
+    { "id": "GT",   "name": "Gujarat Titans",              "played": 8, "wins": 4, "losses": 4, "points":  8, "nrr": -1.055 },
+    { "id": "MI",   "name": "Mumbai Indians",              "played": 7, "wins": 3, "losses": 4, "points":  6, "nrr": -0.133 },
+    { "id": "DC",   "name": "Delhi Capitals",              "played": 8, "wins": 3, "losses": 5, "points":  6, "nrr": -0.477 },
+    { "id": "PBKS", "name": "Punjab Kings",                "played": 7, "wins": 2, "losses": 5, "points":  4, "nrr": -0.251 },
+    { "id": "RCB",  "name": "Royal Challengers Bengaluru", "played": 8, "wins": 1, "losses": 7, "points":  2, "nrr": -1.046 }
+  ],
+
+  "upcomingMatches": [
+    { "matchNumber": 37, "team1": "PBKS", "team2": "GT",   "venue": "Mullanpur",  "date": "2024-04-21" },
+    { "matchNumber": 38, "team1": "RR",   "team2": "MI",   "venue": "Jaipur",     "date": "2024-04-22" },
+    { "matchNumber": 39, "team1": "CSK",  "team2": "LSG",  "venue": "Chennai",    "date": "2024-04-23" },
+    { "matchNumber": 40, "team1": "DC",   "team2": "GT",   "venue": "Delhi",      "date": "2024-04-24" },
+    { "matchNumber": 41, "team1": "SRH",  "team2": "RCB",  "venue": "Hyderabad",  "date": "2024-04-25" },
+    { "matchNumber": 42, "team1": "KKR",  "team2": "PBKS", "venue": "Kolkata",    "date": "2024-04-26" },
+    { "matchNumber": 43, "team1": "DC",   "team2": "MI",   "venue": "Delhi",      "date": "2024-04-27" },
+    { "matchNumber": 44, "team1": "LSG",  "team2": "RR",   "venue": "Lucknow",    "date": "2024-04-27" },
+    { "matchNumber": 45, "team1": "GT",   "team2": "RCB",  "venue": "Ahmedabad",  "date": "2024-04-28" },
+    { "matchNumber": 46, "team1": "CSK",  "team2": "SRH",  "venue": "Chennai",    "date": "2024-04-28" },
+    { "matchNumber": 47, "team1": "KKR",  "team2": "DC",   "venue": "Kolkata",    "date": "2024-04-29" },
+    { "matchNumber": 48, "team1": "LSG",  "team2": "MI",   "venue": "Lucknow",    "date": "2024-04-30" },
+    { "matchNumber": 49, "team1": "CSK",  "team2": "PBKS", "venue": "Chennai",    "date": "2024-05-01" },
+    { "matchNumber": 50, "team1": "SRH",  "team2": "RR",   "venue": "Hyderabad",  "date": "2024-05-02" },
+    { "matchNumber": 51, "team1": "MI",   "team2": "KKR",  "venue": "Mumbai",     "date": "2024-05-03" },
+    { "matchNumber": 52, "team1": "RCB",  "team2": "GT",   "venue": "Bengaluru",  "date": "2024-05-04" },
+    { "matchNumber": 53, "team1": "PBKS", "team2": "CSK",  "venue": "Dharamshala","date": "2024-05-05" },
+    { "matchNumber": 54, "team1": "LSG",  "team2": "KKR",  "venue": "Lucknow",    "date": "2024-05-05" },
+    { "matchNumber": 55, "team1": "MI",   "team2": "SRH",  "venue": "Mumbai",     "date": "2024-05-06" },
+    { "matchNumber": 56, "team1": "DC",   "team2": "RR",   "venue": "Delhi",      "date": "2024-05-07" },
+    { "matchNumber": 57, "team1": "SRH",  "team2": "LSG",  "venue": "Hyderabad",  "date": "2024-05-08" },
+    { "matchNumber": 58, "team1": "PBKS", "team2": "RCB",  "venue": "Dharamshala","date": "2024-05-09" },
+    { "matchNumber": 59, "team1": "GT",   "team2": "CSK",  "venue": "Ahmedabad",  "date": "2024-05-10" },
+    { "matchNumber": 60, "team1": "KKR",  "team2": "MI",   "venue": "Kolkata",    "date": "2024-05-11" },
+    { "matchNumber": 61, "team1": "CSK",  "team2": "RR",   "venue": "Chennai",    "date": "2024-05-12" },
+    { "matchNumber": 62, "team1": "RCB",  "team2": "DC",   "venue": "Bengaluru",  "date": "2024-05-12" },
+    { "matchNumber": 63, "team1": "GT",   "team2": "KKR",  "venue": "Ahmedabad",  "date": "2024-05-13" },
+    { "matchNumber": 64, "team1": "DC",   "team2": "LSG",  "venue": "Delhi",      "date": "2024-05-14" },
+    { "matchNumber": 65, "team1": "RR",   "team2": "PBKS", "venue": "Guwahati",   "date": "2024-05-15" },
+    { "matchNumber": 66, "team1": "SRH",  "team2": "GT",   "venue": "Hyderabad",  "date": "2024-05-16" },
+    { "matchNumber": 67, "team1": "MI",   "team2": "LSG",  "venue": "Mumbai",     "date": "2024-05-17" },
+    { "matchNumber": 68, "team1": "RCB",  "team2": "CSK",  "venue": "Bengaluru",  "date": "2024-05-18" },
+    { "matchNumber": 69, "team1": "SRH",  "team2": "PBKS", "venue": "Hyderabad",  "date": "2024-05-19" },
+    { "matchNumber": 70, "team1": "RR",   "team2": "KKR",  "venue": "Guwahati",   "date": "2024-05-19" }
+  ],
+
+  "completedMatches": [],
+
+  "qualificationData": null
+}
